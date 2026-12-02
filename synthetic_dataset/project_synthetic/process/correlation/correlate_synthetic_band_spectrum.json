@@ -1,0 +1,26 @@
+{
+  "process": [
+    {
+      "process": "plot_correlation_spectrum",
+      "parameters": {
+        "project_root_fp": "./project_synthetic/data/compiled/synthetic_calibration_10nm",
+        "dataframe": "raw",
+        "test_size": 0.2,
+        "indicator_array": [
+          "c-org",
+          "n-tot",
+          "ec",
+          "ph-water",
+          "clay"
+        ],
+        "targetfeaturesymbols": "default",
+        "transformation": "default",
+        "colormap": "default",
+        "spearman": true,
+        "pearson": true,
+        "show": true,
+        "save": false
+      }
+    }
+  ]
+}
