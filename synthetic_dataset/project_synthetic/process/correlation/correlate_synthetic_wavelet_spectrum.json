@@ -1,0 +1,37 @@
+{
+  "process": [
+    {
+      "process": "spectra_wavelet",
+      "parameters": {
+        "project_root_fp": "./project_synthetic/data/compiled/synthetic_calibration_10nm",
+        "dataframe": "raw",
+        "mode": "coefficients",
+        "wavelet": "db4",
+        "level": 3,
+        "details": 0
+      }
+    },
+    {
+      "process": "plot_correlation_spectrum",
+      "parameters": {
+        "project_root_fp": "./project_synthetic/data/compiled/synthetic_calibration_10nm",
+        "dataframe": "previous",
+        "test_size": 0.2,
+        "indicator_array": [
+          "c-org",
+          "n-tot",
+          "ec",
+          "ph-water",
+          "clay"
+        ],
+        "targetfeaturesymbols": "default",
+        "transformation": "default",
+        "colormap": "default",
+        "spearman": true,
+        "pearson": true,
+        "show": true,
+        "save": false
+      }
+    }
+  ]
+}
