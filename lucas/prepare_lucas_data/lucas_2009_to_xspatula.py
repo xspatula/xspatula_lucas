@@ -31,9 +31,7 @@ carry neither column, so those points are silently skipped by these two process
 groups. LC1/LU1 use `manage_land_cover_observation`/`manage_land_use_observation`, 
 keyed by a genus lookup
 resolved by name-or-alias - the lower-cased LC1/LU1 code (e.g. "a11", "u111") is
-passed directly. A handful of 2009 LC1 codes (LANDCOVER_SKIP_CODES below) have no
-match anywhere in the land_cover order/family/genus hierarchy yet and are skipped
-and reported; LU1 is fully covered.
+passed directly. 
 
 BIOGEO16 belongs to its own registered campaign/dataset ("biogeo16", an EEA
 compilation, begun 2016-03-31 - see lucas/import_data/dataset_meta/excel/campaign.xlsx
@@ -85,9 +83,9 @@ from datetime import datetime
 import numpy as np
 
 
-CSV_PATH = "/Users/thomasgumbricht/GitHub_xspatula/LUCAS_TO_JSON/2009"
+CSV_PATH = "/Users/thomasgumbricht/GitHub_xspatula/LUCAS_DATA/2009/"
 OUTPUT_ROOT = "../import_data/LUCAS_2009"
-RECORDS = 50  # max rows to import from each enabled file; 0 = all rows
+RECORDS = 0  # max rows to import from each enabled file; 0 = all rows
 
 MAIN_CSV_FILENAME = "LUCAS.SOIL_corr.csv"
 PTOTAL_FILENAME = "PTotal2009.dbf"
@@ -97,7 +95,7 @@ BG_RO_FILENAME = "SoilAttr_LUCAS_2012_BG_RO.dbf"
 
 # BIOGEO16 grid lives under the 2015 input root - it's a single EU-wide dataset
 # shared across campaigns, not year-specific.
-MASTER_GRID_ROOT = "/Users/thomasgumbricht/GitHub_xspatula/LUCAS_TO_JSON/2015"
+MASTER_GRID_ROOT = "/Users/thomasgumbricht/GitHub_xspatula/LUCAS_DATA/2015"
 MASTER_GRID_FILENAME = "LUCAS-Master-Grid.csv"
 
 INCLUDE_MAIN_2009 = True
@@ -124,6 +122,12 @@ BIOGEO_SAMPLING_LOG_TAG = "biogeo16_eu_2016"
 BIOGEO_PROVISION = "compilation"
 LAB_OBSERVATION_LOG_NAME = f"{SAMPLING_LOG_NAME}@{LAB_PROVISION}"
 SPECTRA_OBSERVATION_LOG_NAME = f"{SAMPLING_LOG_NAME}@{SPECTRA_PROVISION}"
+# Sample preparation of the lab/spectra observation logs. The database appends it to the
+# observation_log name ("...@lucas wetlab 2009#ds2"), so FK references must include it too.
+# The *_OBSERVATION_LOG_NAME constants (without "#") are kept for filenames.
+PREPARATION = "ds2"
+LAB_OBSERVATION_LOG_FK = f"{LAB_OBSERVATION_LOG_NAME}#{PREPARATION}"
+SPECTRA_OBSERVATION_LOG_FK = f"{SPECTRA_OBSERVATION_LOG_NAME}#{PREPARATION}"
 LANDSCAPE_OBSERVATION_LOG_NAME = f"{SAMPLING_LOG_NAME}@{LANDSCAPE_PROVISION}"
 BIOGEO_OBSERVATION_LOG_NAME = f"{BIOGEO_SAMPLING_LOG_NAME}@{BIOGEO_PROVISION}"
 SPECTROMETER_PROVISION_ID = "foss-xds-rca"
@@ -401,7 +405,7 @@ def step2_observation_log():
         #"name": LAB_OBSERVATION_LOG_NAME,
         "contact_name": CONTACT_NAME,
         "contact_email": CONTACT_EMAIL,
-        "preparation_id__preparation_name": "ds2",
+        "preparation_id__preparation_name": PREPARATION,
         "preservation_id__preservation_name": "ds2",
         "storage_id__storage_name": "amb",
         "laboratory": 1,
@@ -420,7 +424,7 @@ def step2_observation_log():
         #"name": SPECTRA_OBSERVATION_LOG_NAME,
         "contact_name": CONTACT_NAME,
         "contact_email": CONTACT_EMAIL,
-        "preparation_id__preparation_name": "ds2",
+        "preparation_id__preparation_name": PREPARATION,
         "preservation_id__preservation_name": "ds2",
         "storage_id__storage_name": "amb",
         "laboratory": 1,
@@ -616,7 +620,7 @@ def step6_lab_observation(records):
         point_id = record["POINT_ID"]
         date_value = record.get("date")
         params = {
-            "observation_log_id__observation_log_name": LAB_OBSERVATION_LOG_NAME,
+            "observation_log_id__observation_log_name": LAB_OBSERVATION_LOG_FK,
             "sample_id__sample_name": sample_name(point_id),
             "provision_id__provision_name": LAB_PROVISION,
             "subsample": "a",
@@ -652,7 +656,7 @@ def step7_spectra_observation(rows, idx, spc_columns):
         point_id = row[idx["POINT_ID"]]
         date_value = row[idx["date"]]
         params = {
-            "observation_log_id__observation_log_name": SPECTRA_OBSERVATION_LOG_NAME,
+            "observation_log_id__observation_log_name": SPECTRA_OBSERVATION_LOG_FK,
             "sample_id__sample_name": sample_name(point_id),
             "provision_id__provision_name": SPECTRA_PROVISION,
             "subsample": "a",

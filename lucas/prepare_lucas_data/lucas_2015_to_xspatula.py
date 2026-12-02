@@ -95,9 +95,9 @@ import os
 import numpy as np
 
 
-CSV_PATH = "/Users/thomasgumbricht/GitHub_xspatula/LUCAS_TO_JSON/2015"
+CSV_PATH = "/Users/thomasgumbricht/GitHub_xspatula/LUCAS_DATA/2015"
 OUTPUT_ROOT = "../import_data/LUCAS_2015"
-RECORDS = 200  # max rows from the main csv, and max spectra scans in total; 0 = all
+RECORDS = 0  # max rows from the main csv, and max spectra scans in total; 0 = all
 
 MAIN_CSV_FILENAME = "LUCAS_Topsoil_2015_20200323.csv"
 COORDS_DBF_FILENAME = "LUCAS_Topsoil_2015_20200323.dbf"
@@ -107,7 +107,7 @@ MASTER_GRID_FILENAME = "LUCAS-Master-Grid.csv"
 # For revisited points missing coarse/clay/sand/silt in the 2015 file - see
 # backfill_texture_from_2009() - texture is backfilled from the matching 2009
 # record. Lives under the 2009 input root, a sibling of CSV_PATH.
-LUCAS_2009_ROOT = "/Users/thomasgumbricht/GitHub_xspatula/LUCAS_TO_JSON/2009"
+LUCAS_2009_ROOT = "/Users/thomasgumbricht/GitHub_xspatula/LUCAS_DATA/2009"
 LUCAS_2009_MAIN_CSV_FILENAME = "LUCAS.SOIL_corr.csv"
 TEXTURE_COLUMNS = ("coarse", "clay", "sand", "silt")
 
@@ -129,6 +129,12 @@ BIOGEO_SAMPLING_LOG_TAG = "biogeo16_eu_2016"
 BIOGEO_PROVISION = "compilation"
 LAB_OBSERVATION_LOG_NAME = f"{SAMPLING_LOG_NAME}@{LAB_PROVISION}"
 SPECTRA_OBSERVATION_LOG_NAME = f"{SAMPLING_LOG_NAME}@{SPECTRA_PROVISION}"
+# Sample preparation of the lab/spectra observation logs. The database appends it to the
+# observation_log name ("...@lucas wetlab 2015#ds2"), so FK references must include it too.
+# The *_OBSERVATION_LOG_NAME constants (without "#") are kept for filenames.
+PREPARATION = "ds2"
+LAB_OBSERVATION_LOG_FK = f"{LAB_OBSERVATION_LOG_NAME}#{PREPARATION}"
+SPECTRA_OBSERVATION_LOG_FK = f"{SPECTRA_OBSERVATION_LOG_NAME}#{PREPARATION}"
 LANDSCAPE_OBSERVATION_LOG_NAME = f"{SAMPLING_LOG_NAME}@{LANDSCAPE_PROVISION}"
 BIOGEO_OBSERVATION_LOG_NAME = f"{BIOGEO_SAMPLING_LOG_NAME}@{BIOGEO_PROVISION}"
 SPECTROMETER_PROVISION_ID = "foss-xds-rca"
@@ -283,7 +289,7 @@ def step2_observation_log():
         #"name": LAB_OBSERVATION_LOG_NAME,
         "contact_name": CONTACT_NAME,
         "contact_email": CONTACT_EMAIL,
-        "preparation_id__preparation_name": "ds2",
+        "preparation_id__preparation_name": PREPARATION,
         "preservation_id__preservation_name": "ds2",
         "storage_id__storage_name": "amb",
         "laboratory": 1,
@@ -302,7 +308,7 @@ def step2_observation_log():
         #"name": SPECTRA_OBSERVATION_LOG_NAME,
         "contact_name": CONTACT_NAME,
         "contact_email": CONTACT_EMAIL,
-        "preparation_id__preparation_name": "ds2",
+        "preparation_id__preparation_name": PREPARATION,
         "preservation_id__preservation_name": "ds2",
         "storage_id__storage_name": "amb",
         "laboratory": 1,
@@ -463,7 +469,7 @@ def step6_lab_observation(records):
     for record in records:
         point_id = record["POINT_ID"]
         params = {
-            "observation_log_id__observation_log_name": LAB_OBSERVATION_LOG_NAME,
+            "observation_log_id__observation_log_name": LAB_OBSERVATION_LOG_FK,
             "sample_id__sample_name": sample_name(point_id),
             "provision_id__provision_name": LAB_PROVISION,
             "subsample": "a",
@@ -495,7 +501,7 @@ def step7_spectra_observation(spectra_entries):
     filenames = []
     for point_id, subsample, values in spectra_entries:
         params = {
-            "observation_log_id__observation_log_name": SPECTRA_OBSERVATION_LOG_NAME,
+            "observation_log_id__observation_log_name": SPECTRA_OBSERVATION_LOG_FK,
             "sample_id__sample_name": sample_name(point_id),
             "provision_id__provision_name": SPECTRA_PROVISION,
             "subsample": subsample,
