@@ -1,0 +1,27 @@
+{
+  "process": [
+    {
+      "process": "plot_correlation_spectrum",
+      "parameters": {
+        "project_root_fp": "./project_lucas_2009/data/compiled/lucas_2009_wetlab_foss-xds_10nm",
+        "dataframe": "raw",
+        "test_size": 0.2,
+        "indicator_array": [
+          "clay",
+          "c-org",
+          "n-tot",
+          "ph-water"
+        ],
+        "band_min": 0,
+        "band_max": 0,
+        "targetfeaturesymbols": "default",
+        "transformation": "default",
+        "colormap": "default",
+        "spearman": true,
+        "pearson": true,
+        "show": true,
+        "save": false
+      }
+    }
+  ]
+}

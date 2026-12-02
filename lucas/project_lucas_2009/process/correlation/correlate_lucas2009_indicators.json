@@ -1,0 +1,28 @@
+{
+  "process": [
+    {
+      "process": "plot_correlation_matrix",
+      "parameters": {
+        "project_root_fp": "./project_lucas_2009/data/indicator/lucas_eu_2009",
+        "dataframe": "raw",
+        "test_size": 0.2,
+        "feature_array": [
+          "cec",
+          "clay",
+          "silt",
+          "sand",
+          "c-org",
+          "n-tot",
+          "ph-water"
+        ],
+        "targetfeaturesymbols": "default",
+        "transformation": "default",
+        "colormap": "default",
+        "spearman": true,
+        "pearson": true,
+        "show": true,
+        "save": false
+      }
+    }
+  ]
+}
