@@ -172,6 +172,16 @@ select/compile_dataset_v10_sql.json
 
 pandas/pandas_inspect_v10_sql.json
 
+### SEARCH (READ) DATABASE ###
+
+search/search_sample_observations_v10_sql.json
+
+search/summarise_indicators_v10_sql.json
+
+### HOUSEKEEPING ###
+
+housekeeping/housekeeping_v10_sql.json
+
 ### PLOT ###
 
 plot/plot_v10_sql.json

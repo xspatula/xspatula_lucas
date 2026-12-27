@@ -374,6 +374,16 @@ class Process_select(Get_schema_table):
 
         return str(value).strip() if not isinstance(value, (int, float)) else value
 
+    def _Param_bool(self, parameter):
+        '''Return a boolean process parameter; a missing parameter or the text false/0/no/empty is False.'''
+
+        value = getattr(self.process_S.process.parameters, parameter, False)
+
+        if isinstance(value, str):
+            return value.strip().lower() in ('true', '1', 'yes')
+
+        return bool(value)
+
     def _Find_one(self, schema, table, value, parent_D=None):
         '''Return (id, name, tag) of the single record in schema.table with name, tag or alias = value.
 

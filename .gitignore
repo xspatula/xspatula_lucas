@@ -144,3 +144,4 @@ synthetic_dataset/user_management/user/manage_process/
 # Scheme files holding plaintext passwords - use *_netrc_id instead
 # =============================================================
 *_pswd.json
+synthetic_dataset/project_db_crud_examples/data/

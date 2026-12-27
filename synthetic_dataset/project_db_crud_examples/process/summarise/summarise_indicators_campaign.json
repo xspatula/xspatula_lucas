@@ -1,0 +1,20 @@
+{
+  "process": [
+    {
+      "process": "summarise_indicators",
+      "overwrite": true,
+      "parameters": {
+        "dataset": "",
+        "campaign": "synthetic calibration",
+        "sampling_log": "",
+        "observation_log": "",
+        "depth": 2,
+        "report_by": "provision",
+        "list_samples": false,
+        "output_format": "both",
+        "output_root_fp": "./project_db_crud_examples/data",
+        "output_name": "default"
+      }
+    }
+  ]
+}

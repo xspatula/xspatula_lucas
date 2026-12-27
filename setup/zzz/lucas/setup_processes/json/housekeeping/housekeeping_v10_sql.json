@@ -1,0 +1,91 @@
+{
+  "process": [
+    {
+      "process": "add_root_process",
+      "overwrite": false,
+      "parameters": {
+        "root_process": "housekeeping",
+        "title": "Housekeeping",
+        "label": "Root for processes that check database entries against the data actually stored, and report (later optionally correct) inconsistencies"
+      }
+    },
+    {
+      "process": "add_process",
+      "overwrite": false,
+      "parameters": {
+        "root_process": "housekeeping",
+        "process": "check_campaign_provision",
+        "min_user_stratum": 3,
+        "title": "Check campaign provisions",
+        "label": "For each campaign, compare the provisions listed as applied (campaign_provision) with the provisions of observation logs holding data, and check the depth limited provisions (top layer only); prints corrected strings for campaign.xlsx and, with apply, corrects campaign_provision after confirming each change"
+      },
+      "nodes": [
+        {
+          "parent": "process",
+          "element": "parameters",
+          "parameter": [
+            {
+              "parameter": "dataset",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "",
+              "hint": "Name, tag or alias of the dataset; all its campaigns are checked (or give campaign)",
+              "schema_table": {
+                "schema": "observation",
+                "table": "dataset",
+                "write": false
+              }
+            },
+            {
+              "parameter": "campaign",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "",
+              "hint": "Name, tag or alias of one campaign to check (optional)",
+              "schema_table": {
+                "schema": "observation",
+                "table": "campaign",
+                "write": false
+              }
+            },
+            {
+              "parameter": "apply",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": false,
+              "hint": "True corrects observation.campaign_provision after the report (each change confirmed y/n/a/q); false = report only"
+            },
+            {
+              "parameter": "remove_unapplied",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": false,
+              "hint": "With apply: remove listed provisions that have no data in the campaign (their depth limit is removed too)"
+            },
+            {
+              "parameter": "add_applied",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": false,
+              "hint": "With apply: add provisions that have data in the campaign but are not listed"
+            },
+            {
+              "parameter": "output_root_fp",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "./data",
+              "hint": "Root directory (relative to the project root); the report is saved under housekeeping/{dataset or campaign tag}/"
+            },
+            {
+              "parameter": "output_name",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "default",
+              "hint": "File name without extension; default = check_campaign_provision"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
