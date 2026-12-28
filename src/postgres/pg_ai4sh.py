@@ -1351,8 +1351,15 @@ class PG_manage_AI4SH:
         replicate, indicator name, provision name, unit name, value, below_dl, uncertain, observed_at). The unit is
         the one the provision records the indicator in (provision_indicator), as used by the import.
         '''
+        # Flag columns missing from an older observation_measurement table are returned as NULL
+        mcols = {c[0] for c in pg_session_C._Execute_search_all_sql(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'observation' "
+            "AND table_name = 'observation_measurement';")}
+
+        flag = lambda c: 'OOM.%s' % c if c in mcols else 'NULL'
+
         sql = 'SELECT OSL.name, OOL.name, OS.id, OS.name, OO.subsample, OO.replicate, OUI.name, OUP.name, OUU.name, \
-                OOM.value, OOM.below_dl, OOM.uncertain, OO.observed_at \
+                OOM.value, %s, %s, OO.observed_at \
             FROM observation.sample AS OS \
             INNER JOIN observation.sampling_log AS OSL ON OSL.id = OS.sampling_log_id \
             INNER JOIN observation.observation AS OO ON OO.sample_id = OS.id \
@@ -1363,7 +1370,8 @@ class PG_manage_AI4SH:
             LEFT JOIN observation_utility.provision_indicator AS OUPI \
                 ON OUPI.provision_id = OOL.provision_id AND OUPI.indicator_id = OOM.indicator_id \
             LEFT JOIN observation_utility.unit AS OUU ON OUU.id = OUPI.unit_id \
-            WHERE OS.sampling_log_id = %s AND (OS.name = ANY(%s) OR OS.tag = ANY(%s))'
+            WHERE OS.sampling_log_id = %%s AND (OS.name = ANY(%%s) OR OS.tag = ANY(%%s))' % (
+                flag('below_dl'), flag('uncertain'))
 
         params = [int(sampling_log_id), list(samples), list(samples)]
 
