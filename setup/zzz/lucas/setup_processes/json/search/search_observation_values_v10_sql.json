@@ -44,7 +44,7 @@
               "parameter_type": "text",
               "required": false,
               "default_value": "",
-              "hint": "Name or tag of the sampling log to search, e.g. ai4sh-se-loennstorp 2024",
+              "hint": "Name or tag of the sampling log to search, e.g. lucas_eu_2009",
               "schema_table": {
                 "schema": "observation",
                 "table": "sampling_log",
@@ -56,7 +56,7 @@
               "parameter_type": "text",
               "required": false,
               "default_value": "",
-              "hint": "Name or tag of the observation log to search, e.g. ai4sh-se-loennstorp 2024@ai4sh agrolab#ds2",
+              "hint": "Name or tag of the observation log to search, e.g. lucas_eu_2009@lucas wetlab 2009",
               "schema_table": {
                 "schema": "observation",
                 "table": "observation_log",
@@ -68,7 +68,7 @@
               "parameter_type": "array",
               "required": false,
               "default_value": "",
-              "hint": "Optional: provisions (name, alias or tag) to list, e.g. [best-steady xspatula, euptfv2 xspatula]; empty = all provisions",
+              "hint": "Optional: provisions (name, alias or tag) to list, e.g. [lucas wetlab 2009, lucas wetlab 2015]; empty = all provisions",
               "schema_table": {
                 "schema": "observation_utility",
                 "table": "provision",

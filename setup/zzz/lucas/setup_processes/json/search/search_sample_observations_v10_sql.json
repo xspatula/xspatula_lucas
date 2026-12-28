@@ -29,7 +29,7 @@
               "parameter_type": "text",
               "required": true,
               "default_value": "",
-              "hint": "Name or tag of the sampling log the samples belong to, e.g. ai4sh-gr-zazari 2025",
+              "hint": "Name or tag of the sampling log the samples belong to, e.g. lucas_eu_2009",
               "schema_table": {
                 "schema": "observation",
                 "table": "sampling_log",
@@ -41,7 +41,7 @@
               "parameter_type": "array",
               "required": true,
               "default_value": "",
-              "hint": "Sample names or tags in the sampling log, e.g. [58@20-50, 57@20-50]",
+              "hint": "Sample names or tags in the sampling log, e.g. [48383012, 48383013] (LUCAS point ids as tags, or the names 48383012@0-20)",
               "schema_table": {
                 "schema": "observation",
                 "table": "sample",
