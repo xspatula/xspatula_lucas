@@ -40,6 +40,8 @@ from src.ai4sh.ml_transformers import Holdout_test_mask
 
 from src.ai4sh.machine_learning_preprocess import _resolve_dataframe, _is_spectral_col, _col_to_index
 
+from src.ai4sh.correlate_features import Correlate_features_mixin
+
 # Columns never correlated (identifiers, location, depth)
 CORRELATION_SKIP_COLS = ('sample_id', 'sample_name', 'campaign_tag', 'sampling_log_tag', 'campaign_name',
                          'latitude_dd', 'longitude_dd', 'profile_min', 'profile_max')
@@ -107,7 +109,7 @@ def _step_to_abbrev(step_label):
                 'lowess': 'lw', 'loess': 'lo', 'multi_filter': 'mf'}.get(method, method[:4])
     return ''.join(c if c.isalnum() else '' for c in step_label.lower())[:6]
 
-class Process_plot(Get_schema_table):
+class Process_plot(Correlate_features_mixin, Get_schema_table):
     '''Plot indicator distributions (boxplot, histogram) from a saved Parquet dataset.'''
 
     def __init__(self, process_S, pg_session_C, project_root_FP):
@@ -153,6 +155,10 @@ class Process_plot(Get_schema_table):
         elif self.process_S.process.process == 'plot_correlation_spectrum':
 
             self._Plot_correlation_spectrum()
+
+        elif self.process_S.process.process == 'correlate_features':
+
+            self._Correlate_features()
 
     # ------------------------------------------------------------------
     # Helpers

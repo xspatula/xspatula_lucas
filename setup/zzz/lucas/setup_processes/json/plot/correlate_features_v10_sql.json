@@ -1,0 +1,261 @@
+{
+  "process": [
+    {
+      "process": "add_process",
+      "overwrite": true,
+      "parameters": {
+        "root_process": "plot",
+        "process": "correlate_features",
+        "min_user_stratum": 1,
+        "title": "Correlate features with targets",
+        "label": "Spearman/Pearson correlation of target indicators (e.g. enzyme activity rates) with indicator features (e.g. eDNA diversity or functional indexes) or eDNA taxa at a chosen rank, with p-values, Benjamini-Hochberg FDR and the top_n significant features per target."
+      },
+      "nodes": [
+        {
+          "parent": "process",
+          "element": "parameters",
+          "parameter": [
+            {
+              "parameter": "target_root_fp",
+              "parameter_type": "text",
+              "required": true,
+              "default_value": "",
+              "hint": "Directory (relative to the project root) of the target selection, e.g. the select_observations output of the enzyme rates"
+            },
+            {
+              "parameter": "target_dataframe",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "raw",
+              "hint": "Target Parquet: raw = the selected file in target_root_fp, previous, or a file name; rows are averaged per sample_id"
+            },
+            {
+              "parameter": "target_array",
+              "parameter_type": "array",
+              "required": false,
+              "default_value": "",
+              "hint": "Target columns (names or glob patterns); empty = all numeric non-key columns"
+            },
+            {
+              "parameter": "feature_root_fp",
+              "parameter_type": "text",
+              "required": true,
+              "default_value": "",
+              "hint": "Directory (relative to the project root) of the feature selection: an indicator selection or a select_edna_asv output"
+            },
+            {
+              "parameter": "feature_dataframe",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "raw",
+              "hint": "Feature Parquet: raw, previous or a file name"
+            },
+            {
+              "parameter": "feature_array",
+              "parameter_type": "array",
+              "required": false,
+              "default_value": "",
+              "hint": "Feature columns of an indicator selection (names or glob patterns); empty = all numeric non-key columns; not used for eDNA taxa"
+            },
+            {
+              "parameter": "exclude_feature_array",
+              "parameter_type": "array",
+              "required": false,
+              "default_value": "",
+              "hint": "Feature columns (names or glob patterns) never correlated, e.g. features covered by another run; not used for eDNA taxa"
+            },
+            {
+              "parameter": "taxon_rank",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "asv",
+              "hint": "eDNA taxa only: asv, species, genus, family, order, class or phylum; abundances are summed to the rank from the lineage"
+            },
+            {
+              "parameter": "abundance",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "rel_abundance",
+              "hint": "eDNA taxa only: rel_abundance or read_count (rarefied)"
+            },
+            {
+              "parameter": "min_prevalence",
+              "parameter_type": "float",
+              "required": false,
+              "default_value": 0.2,
+              "hint": "eDNA taxa only: a taxon is tested when present in at least this fraction of the eDNA samples that also have a target value and are not in the holdout"
+            },
+            {
+              "parameter": "clr_pseudocount",
+              "parameter_type": "float",
+              "required": false,
+              "default_value": 0,
+              "hint": "eDNA taxa only: pseudocount of the centred log-ratio used by Pearson; 0 = half the smallest non-zero abundance"
+            },
+            {
+              "parameter": "spearman",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": true,
+              "hint": "Spearman rank correlation (on the abundance for taxa); the primary method when true"
+            },
+            {
+              "parameter": "pearson",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": true,
+              "hint": "Pearson correlation (on the clr for taxa)"
+            },
+            {
+              "parameter": "test_size",
+              "parameter_type": "float",
+              "required": false,
+              "default_value": 0.2,
+              "hint": "Holdout fraction of the target samples left out (the same split as plot_correlation_matrix and regression); 0 = all samples"
+            },
+            {
+              "parameter": "min_n",
+              "parameter_type": "integer",
+              "required": false,
+              "default_value": 10,
+              "hint": "Pairs with fewer samples with both values are not tested"
+            },
+            {
+              "parameter": "alpha",
+              "parameter_type": "float",
+              "required": false,
+              "default_value": 0.05,
+              "hint": "A pair is significant when q (primary method) < alpha"
+            },
+            {
+              "parameter": "fdr",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "bh",
+              "hint": "bh = Benjamini-Hochberg q per target and method; none = q is p"
+            },
+            {
+              "parameter": "top_n",
+              "parameter_type": "integer",
+              "required": false,
+              "default_value": 10,
+              "hint": "Number of significant features per target reported in top mode and listed in the json (0 = all significant)"
+            },
+            {
+              "parameter": "positive_correlations_first",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": false,
+              "hint": "Rank the significant features by signed r (highest positive first, most negative last) instead of by |r|; affects the ranking, top_n selection, plot, csv rank and json selected"
+            },
+            {
+              "parameter": "positive_only",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": false,
+              "hint": "Rank and select only positive significant correlations; negative ones stay in the csv (significant, no rank) but never enter top_n, the plot or the json selected"
+            },
+            {
+              "parameter": "report",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "auto",
+              "hint": "matrix (heatmap targets x features), top (bars of the top_n per target) or auto (matrix up to 40 features)"
+            },
+            {
+              "parameter": "colormap",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "Spectral",
+              "hint": "Matplotlib colormap of the matrix"
+            },
+            {
+              "parameter": "output_root_fp",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "./data/correlation",
+              "hint": "Directory (relative to the project root) for the csv, json and png"
+            },
+            {
+              "parameter": "output_name",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "default",
+              "hint": "Output file stem; default = {target stem}__{feature stem}[_{taxon rank}]"
+            },
+            {
+              "parameter": "show",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": true,
+              "hint": "Show the plot"
+            },
+            {
+              "parameter": "save",
+              "parameter_type": "boolean",
+              "required": false,
+              "default_value": false,
+              "hint": "Save csv (all tested pairs), json (selected features per target) and png"
+            },
+            {
+              "parameter": "plot_format",
+              "parameter_type": "array",
+              "required": false,
+              "default_value": "png",
+              "hint": "File format(s) of the saved plot: png, pdf, svg or several (e.g. png, pdf); pdf and svg are vector graphics"
+            },
+            {
+              "parameter": "match_level",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "sample",
+              "hint": "sample = pair targets and features of the same sample; point = of the same sampling point (sampling log + sample name before @), feature columns get the depth, e.g. clay@0-20 and clay@20-50 (needs sample_name, sampling_log_tag, profile_min/max; no holdout)"
+            },
+            {
+              "parameter": "group_by",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "none",
+              "hint": "none, or sampling_log = also the within-site correlation ({method}-within: site means removed, Spearman ranked within site, permutation p within site)"
+            },
+            {
+              "parameter": "min_group_n",
+              "parameter_type": "integer",
+              "required": false,
+              "default_value": 6,
+              "hint": "group_by: a site enters the within-site correlation of a pair only with at least this many pairs (all sites stay in the pooled correlation)"
+            },
+            {
+              "parameter": "derived_features",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "",
+              "hint": "Sums of feature columns, e.g. sand = fine sand + coarse sand; silt = fine silt + coarse silt (NaN if a part is missing); usable in feature_array"
+            },
+            {
+              "parameter": "feature_prefix",
+              "parameter_type": "text",
+              "required": false,
+              "default_value": "",
+              "hint": "Text put before every feature name, e.g. euptfv2 -> euptfv2 field capacity, so it stays apart from the target field capacity (BEST); a space is added unless the prefix ends in _ - @ : ."
+            },
+            {
+              "parameter": "depth_array",
+              "parameter_type": "array",
+              "required": false,
+              "default_value": "0-20, 20-50",
+              "hint": "match_level point: the feature depths to use (cm, as profile_min-profile_max), e.g. [0-20, 20-50] or one depth [20-50]; empty = every depth. Columns run from the topmost to the deepest depth"
+            },
+            {
+              "parameter": "scatter_array",
+              "parameter_type": "array",
+              "required": false,
+              "default_value": "",
+              "hint": "Pairs drawn as scatter plots, each 'target vs feature', e.g. [infiltration depth 100s vs sand@0-20]; coloured by site with group_by sampling_log, a line per site and over all; saved as {output_name}_scatter"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
