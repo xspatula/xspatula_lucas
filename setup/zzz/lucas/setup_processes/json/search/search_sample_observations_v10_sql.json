@@ -41,7 +41,7 @@
               "parameter_type": "array",
               "required": true,
               "default_value": "",
-              "hint": "Sample names or tags in the sampling log, e.g. [48383012, 48383013] (LUCAS point ids as tags, or the names 48383012@0-20)",
+              "hint": "Sample names or tags in the sampling log, e.g. [26521974, 26561964] (LUCAS point ids as tags, or the names 26521974@0-20)",
               "schema_table": {
                 "schema": "observation",
                 "table": "sample",

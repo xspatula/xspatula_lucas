@@ -1,0 +1,17 @@
+{
+  "process": [
+    {
+      "process": "check_campaign_provision",
+      "overwrite": true,
+      "parameters": {
+        "dataset": "lucas",
+        "campaign": "",
+        "apply": true,
+        "remove_unapplied": false,
+        "add_applied": true,
+        "output_root_fp": "./project_db_crud_examples/data",
+        "output_name": "check_campaign_provision_applied"
+      }
+    }
+  ]
+}
