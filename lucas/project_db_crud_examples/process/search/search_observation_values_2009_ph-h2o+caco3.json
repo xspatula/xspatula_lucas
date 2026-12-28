@@ -1,0 +1,25 @@
+{
+  "process": [
+    {
+      "process": "search_observation_values",
+      "overwrite": true,
+      "parameters": {
+        "dataset": "",
+        "campaign": "",
+        "sampling_log": "lucas_eu_2009",
+        "observation_log": "",
+        "provision_array": [
+          "lucas wetlab 2009"
+        ],
+        "indicator_array": [
+          "ph-h2o",
+          "caco3"
+        ],
+        "sample_array": "",
+        "output_format": "both",
+        "output_root_fp": "./project_db_crud_examples/data",
+        "output_name": "default"
+      }
+    }
+  ]
+}

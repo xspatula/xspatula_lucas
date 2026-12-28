@@ -91,6 +91,7 @@ lucas/import_data/LUCAS_2015
 # =============================================================
 lucas/project_lucas_2009/data/
 lucas/project_lucas_2015/data/
+lucas/project_db_crud_examples/data/
 
 # =============================================================
 # Files created at run time
