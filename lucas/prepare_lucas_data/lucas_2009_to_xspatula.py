@@ -614,10 +614,24 @@ LAB_INDICATOR_COLUMNS = [
 
 
 def step6_lab_observation(records):
+    """One lab observation per POINT_ID. LUCAS.SOIL_corr.csv has 26 points with two rows (two spectra scans on
+    different dates) that repeat the same lab values; writing both made two identical lab observations per sample
+    (found 2026-12-28). The first row (earliest date) is kept; a repeat with different lab values is reported and
+    kept as well, since that is real data."""
     observation_dir = os.path.join(OUTPUT_ROOT, "process_lab", "observation")
     filenames = []
-    for record in records:
+    seen = {}
+    n_repeat, conflicts = 0, []
+    def lab_values(record):
+        return tuple(record.get(column) for column, _ in LAB_INDICATOR_COLUMNS)
+    for record in sorted(records, key=lambda r: (r["POINT_ID"], r.get("date") or "")):
         point_id = record["POINT_ID"]
+        if point_id in seen:
+            if seen[point_id] == lab_values(record):
+                n_repeat += 1
+                continue
+            conflicts.append(point_id)
+        seen[point_id] = lab_values(record)
         date_value = record.get("date")
         params = {
             "observation_log_id__observation_log_name": LAB_OBSERVATION_LOG_FK,
@@ -642,6 +656,10 @@ def step6_lab_observation(records):
             params,
         )
         filenames.append(filename)
+    if n_repeat:
+        print(f"  NOTE: {n_repeat} repeated POINT_ID row(s) with identical lab values skipped (one lab observation per point)")
+    if conflicts:
+        print(f"  WARNING: {len(conflicts)} POINT_ID(s) repeat with different lab values, all kept: {conflicts[:10]}")
     write_pilot_txt(observation_dir, "OBSERVATION", filenames)
 
 
